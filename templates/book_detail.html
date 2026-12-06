@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_parts.html" import cover,stock %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('catalog') }}">返回馆藏目录</a>
+  <article class="detail-layout">
+    {{ cover(book) }}
+    <div>
+      {{ stock(book) }}
+      <h1>{{ book.title }}</h1>
+      <p class="book-byline">{{ book.authors }} · {{ book.category }}</p>
+      <p class="detail-summary">{{ book.summary }}</p>
+      <dl class="metadata">
+        <div><dt>图书编号</dt><dd>{{ book.code }}</dd></div>
+        <div><dt>馆藏</dt><dd>{{ book.total_copies }} 册</dd></div>
+        <div><dt>可借</dt><dd>{{ book.available_copies }} 册</dd></div>
+        {% if book.topics %}<div><dt>主题</dt><dd>{{ book.topics }}</dd></div>{% endif %}
+      </dl>
+      <p class="hint">需要借阅时，请向馆员提供图书编号。</p>
+    </div>
+  </article>
+{% endblock %}

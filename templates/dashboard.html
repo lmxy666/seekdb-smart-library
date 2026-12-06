@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_parts.html" import loan_status with context %}
+{% block title %}馆务总览{% endblock %}
+{% block content %}
+  <header class="page-heading"><div><h1>馆务总览</h1><p>查看馆藏、借阅和待处理的逾期记录。</p></div><a class="button" href="{{ url_for('manage_loans') }}">办理借阅</a></header>
+  <dl class="overview">
+    <div><dt>馆藏</dt><dd>{{ counts.titles }} <small>种</small><span>{{ counts.copies }} 册馆藏</span></dd></div>
+    <div><dt>可借库存</dt><dd>{{ counts.available }} <small>册</small><span>当前可供读者借阅</span></dd></div>
+    <div><dt>正在借阅</dt><dd>{{ counts.active }} <small>笔</small><span>累计 {{ counts.total }} 笔</span></dd></div>
+    <div><dt>逾期</dt><dd>{{ counts.overdue }} <small>笔</small><span>{{ counts.readers }} 位有效读者</span></dd></div>
+  </dl>
+  <div class="dashboard-grid">
+    <section class="panel">
+      <div class="section-heading compact"><h2>逾期记录</h2><a href="{{ url_for('manage_loans',status='overdue') }}">查看全部</a></div>
+      {% if overdue %}
+      <div class="table-scroll"><table>
+        <thead><tr><th>图书</th><th>读者</th><th>应还日期</th></tr></thead>
+        <tbody>{% for loan in overdue %}<tr><td><strong>{{ loan.title }}</strong><small>{{ loan.code }}</small></td><td>{{ loan.reader_name }}</td><td><span class="date-warning">{{ loan.due_at|date }}</span></td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="empty-inline">当前没有逾期未还的借阅。</p>{% endif %}
+    </section>
+    <section class="panel">
+      <div class="section-heading compact"><h2>热门图书</h2><span>按累计借阅次数</span></div>
+      {% if popular %}
+      <ol class="rank-list">{% for book in popular %}<li><div class="rank-entry"><span>{{ book.title }}<small>{{ book.code }}</small></span><strong>{{ book.loan_count }} 次</strong></div></li>{% endfor %}</ol>
+      {% else %}<p class="empty-inline">完成借阅后，这里会显示借阅次数。</p>{% endif %}
+    </section>
+  </div>
+  <section class="panel block-gap">
+    <div class="section-heading compact"><h2>馆藏分类</h2></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th>类别</th><th>图书种数</th><th>馆藏册数</th><th>可借册数</th></tr></thead>
+      <tbody>{% for item in categories %}<tr><td>{{ item.name }}</td><td>{{ item.titles }}</td><td>{{ item.copies }}</td><td>{{ item.available }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+{% endblock %}

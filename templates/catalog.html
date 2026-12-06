@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_parts.html" import cover,stock %}
+{% block title %}馆藏目录{% endblock %}
+{% block content %}
+  <header class="page-heading">
+    <div><h1>馆藏目录</h1><p>按书名、作者查找，或描述你想读的内容。</p></div>
+  </header>
+  <section class="search-panel" aria-label="馆藏检索">
+    <form method="get" action="{{ url_for('catalog') }}" data-search>
+      <fieldset class="search-modes">
+        <legend class="sr-only">搜索方式</legend>
+        <label><input class="sr-only" type="radio" name="mode" value="semantic"{% if mode=='semantic' %} checked{% endif %}><span>语义找书</span></label>
+        <label><input class="sr-only" type="radio" name="mode" value="keyword"{% if mode=='keyword' %} checked{% endif %}><span>关键词</span></label>
+      </fieldset>
+      <div class="search-line">
+        <label class="sr-only" for="catalog-query">搜索内容</label>
+        <input name="q" id="catalog-query" type="search" value="{{ query }}" maxlength="200" placeholder="{{ '例如：想看人工智能与未来社会的科幻小说' if mode=='semantic' else '输入书名、作者或图书编号' }}">
+        <button class="button search-button" data-busy-text="正在查找…">查找图书</button>
+      </div>
+      <div class="filter-line">
+        <label class="inline-label">类别
+          <select name="category"><option value="">全部类别</option>
+            {% for item in categories %}<option value="{{ item.id }}"{% if item.id == category %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="check-label"><input type="checkbox" name="available" value="1"{% if available %} checked{% endif %}> 只看有库存</label>
+        {% if query or category or available %}<a class="muted-link" href="{{ url_for('catalog',mode=mode) }}">清除条件</a>{% endif %}
+      </div>
+    </form>
+  </section>
+  <div class="section-heading"><h2>{{ '检索结果' if query else '公开馆藏' }}</h2><span>{{ books|length }} 种图书{% if query and mode=='semantic' %} · 按相关度排序{% endif %}</span></div>
+  {% if books %}
+    <div class="book-grid">
+      {% for book in books %}
+        <article class="book-card">
+          <a class="cover-link" href="{{ url_for('book_detail',book_id=book.id) }}" tabindex="-1" aria-hidden="true">{{ cover(book) }}</a>
+          <div class="book-body">
+            {{ stock(book) }}
+            <h3><a href="{{ url_for('book_detail',book_id=book.id) }}">{{ book.title }}</a></h3>
+            <p class="book-byline">{{ book.authors }}{% if book.authors %}<span aria-hidden="true"> · </span>{% endif %}{{ book.category }}</p>
+            <p class="book-summary">{{ book.summary }}</p>
+            <p class="book-meta"><span>{{ book.code }}</span>{% if book.distance is defined %}<span>距离 {{ '%.3f'|format(book.distance) }}</span>{% else %}<span>馆藏 {{ book.total_copies }} 册</span>{% endif %}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><h3>没有找到符合条件的图书</h3><p>可以换一种描述，或扩大类别、库存的筛选范围。</p><a class="button secondary" href="{{ url_for('catalog',mode=mode) }}">查看全部馆藏</a></div>
+  {% endif %}
+{% endblock %}

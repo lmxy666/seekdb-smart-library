@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_parts.html" import csrf with context %}
+{% block title %}{{ '编辑读者' if reader else '新增读者' }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('manage_readers') }}">返回读者管理</a>
+  <header class="page-heading"><h1>{{ '编辑读者' if reader else '新增读者' }}</h1></header>
+  <form method="post" class="panel inset form-stack">
+    {{ csrf() }}
+    <div class="form-grid">
+      <label>账号<input name="username" value="{{ reader.username if reader else values.get('username','') }}" maxlength="32" minlength="3"{% if reader %} readonly{% else %} required{% endif %}></label>
+      <label>姓名<input name="display_name" value="{{ values.get('display_name','') }}" maxlength="80" required></label>
+      <label>{{ '重设密码（可选）' if reader else '初始密码' }}<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128"{% if not reader %} required{% endif %}></label>
+      <label>借阅上限<input type="number" name="loan_limit" min="0" max="20" value="{{ values.get('loan_limit','') }}" required></label>
+    </div>
+    <label class="check-label"><input name="enabled" type="checkbox" value="1"{% if values.get('enabled')|int == 1 %} checked{% endif %}> 启用读者账号</label>
+    <div class="row-actions"><button class="button">保存读者信息</button><a class="button secondary" href="{{ url_for('manage_readers') }}">取消</a></div>
+  </form>
+{% endblock %}

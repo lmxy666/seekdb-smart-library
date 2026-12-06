@@ -1,0 +1,50 @@
+{% from "_parts.html" import csrf with context %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}智能图书馆{% endblock %} · 拾页书馆</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='library.css') }}">
+  <script src="{{ url_for('static',filename='library.js') }}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+{% if g.user %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('catalog') }}">
+        <span class="brand-mark" aria-hidden="true"></span><span>拾页书馆 <small>智能图书馆</small></span>
+      </a>
+      <nav aria-label="侧栏导航">
+        {% set links = [('catalog','馆藏目录',['catalog','book_detail'])] %}
+        {% if g.user.role == 'admin' %}
+          {% set links = links + [('dashboard','馆务总览',['dashboard']),('manage_books','图书管理',['manage_books','book_form']),('manage_loans','借阅办理',['manage_loans']),('manage_readers','读者管理',['manage_readers','reader_form']),('references','作者与类别',['references'])] %}
+        {% else %}
+          {% set links = links + [('my_loans','我的借阅',['my_loans'])] %}
+        {% endif %}
+        {% for endpoint,label,selected in links %}
+          <a href="{{ url_for(endpoint) }}"{% if request.endpoint in selected %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="account">
+        <span class="account-avatar" aria-hidden="true">{{ g.user.display_name[:1] }}</span>
+        <div class="account-name"><strong>{{ g.user.display_name }}</strong><small>{{ '管理员' if g.user.role == 'admin' else '读者' }}</small></div>
+        <form action="{{ url_for('logout') }}" method="post">{{ csrf() }}<button class="account-exit">退出</button></form>
+      </div>
+    </aside>
+    <main id="main-content" class="main">
+      <div class="main-inner">
+        {% include "_messages.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+{% else %}
+  <main id="main-content" class="guest">
+    {% include "_messages.html" %}
+    {% block guest %}{% endblock %}
+  </main>
+{% endif %}
+</body>
+</html>

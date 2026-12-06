@@ -1,0 +1,33 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro stock(book) -%}
+{% if book.archived_at %}<span class="pill neutral">已下架</span>
+{% elif not book.is_public %}<span class="pill neutral">馆内资料</span>
+{% elif book.available_copies %}<span class="pill positive">可借 {{ book.available_copies }} 册</span>
+{% else %}<span class="pill neutral">暂无可借</span>{% endif %}
+{%- endmacro %}
+
+{% macro loan_status(loan) -%}
+{% if loan.overdue %}<span class="pill warning">逾期</span>
+{% elif loan.status == 'active' %}<span class="pill positive">在借</span>
+{% else %}<span class="pill neutral">{{ loan_labels[loan.status] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro categories_select(categories, selected, include_all=true) -%}
+<select name="category_id" id="category_id" {% if not include_all %}required{% endif %}>
+  {% if include_all %}<option value="">全部类别</option>{% else %}<option value="">选择类别</option>{% endif %}
+  {% for item in categories %}
+    <option value="{{ item.id }}"{% if selected|int == item.id %} selected{% endif %}>{{ item.name }}</option>
+  {% endfor %}
+</select>
+{%- endmacro %}
+
+{% macro cover(book) -%}
+<div class="book-cover cover-{{ book.category_id }}" aria-hidden="true">
+  <span class="cover-category">{{ book.category }}</span>
+  <span class="cover-title">{{ book.title }}</span>
+  <span class="cover-author">{{ book.authors }}</span>
+</div>
+{%- endmacro %}

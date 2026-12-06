@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_parts.html" import csrf,loan_status with context %}
+{% block title %}{{ '借阅办理' if management else '我的借阅' }}{% endblock %}
+{% block content %}
+  <header class="page-heading"><div>
+    <h1>{{ '借阅办理' if management else '我的借阅' }}</h1>
+    <p>{{ '办理借书、归还、续借和丢失损坏登记。' if management else '查看应还日期和历史借阅。' }}</p>
+  </div></header>
+  {% if management %}
+  <section class="panel inset loan-entry">
+    <h2>登记借阅</h2>
+    <form class="toolbar" action="{{ url_for('borrow') }}" method="post">
+      {{ csrf() }}
+      <label>读者<select name="reader_id" required>
+        <option value="">选择读者</option>{% for reader in readers %}<option value="{{ reader.id }}"{% if not reader.enabled %} disabled{% endif %}{% if reader.id==selected_reader %} selected{% endif %}>{{ reader.display_name }}（{{ reader.username }}）</option>{% endfor %}
+      </select></label>
+      <label>图书<select name="book_id" required>
+        <option value="">选择图书</option>{% for book in books %}<option value="{{ book.id }}" data-stock="{{ book.available_copies }}" data-total="{{ book.total_copies }}"{% if selected_book and selected_book.id==book.id %} selected{% endif %}>{{ book.title }} · {{ book.code }} · 可借 {{ book.available_copies }}</option>{% endfor %}
+      </select></label>
+      <button class="button">确认借出</button>
+    </form>
+    <p class="stock-preview" data-stock-preview aria-live="polite"{% if not selected_book %} hidden{% endif %}>{% if selected_book %}当前可借 {{ selected_book.available_copies }} 册，馆藏 {{ selected_book.total_copies }} 册。{% endif %}</p>
+    <p class="hint">借期 14 天，每次续借延长 7 天，最多续借两次。</p>
+  </section>
+  {% endif %}
+  <form class="toolbar" method="get">
+    {% if management %}<label>图书或读者<input type="search" name="q" value="{{ query }}" maxlength="200" placeholder="书名、编号、姓名或账号"></label>{% endif %}
+    <label>借阅状态<select name="status">{% for key,label in loan_labels.items() %}<option value="{{ key }}"{% if status==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="button secondary">筛选</button>
+  </form>
+  {% if records %}
+    <div class="panel table-scroll"><table class="loan-table">
+      <thead><tr><th scope="col">图书</th>{% if management %}<th scope="col">读者</th>{% endif %}<th scope="col">借出日期</th><th scope="col">应还日期</th><th scope="col">办结日期</th><th scope="col">状态</th>{% if management %}<th scope="col">操作</th>{% endif %}</tr></thead>
+      <tbody>{% for loan in records %}
+        <tr data-loan="{{ loan.id }}">
+          <td class="loan-title"><strong>{{ loan.title }}</strong><small>{{ loan.code }} · #{{ loan.id }}</small></td>
+          {% if management %}<td data-label="读者">{{ loan.reader_name }}<small>{{ loan.username }}</small></td>{% endif %}
+          <td data-label="借出日期">{{ loan.borrowed_at|date }}</td><td data-label="应还日期"{% if loan.overdue %} class="date-warning"{% endif %}>{{ loan.due_at|date }}</td>
+          <td data-label="办结日期">{{ loan.closed_at|date }}</td><td data-label="状态">{{ loan_status(loan) }}{% if loan.renewal_count %}<small>续借 {{ loan.renewal_count }} 次</small>{% endif %}</td>
+          {% if management %}
+          <td class="loan-action" data-label="操作">{% if loan.status=='active' %}
+            <form class="row-actions" method="post" action="{{ url_for('loan_action',loan_id=loan.id) }}">
+              {{ csrf() }}
+              <label class="sr-only" for="action-{{ loan.id }}">借阅 #{{ loan.id }} 操作</label>
+              <select name="action" id="action-{{ loan.id }}">
+                <option value="returned">归还</option><option value="renew"{% if loan.overdue or loan.renewal_count>=2 %} disabled{% endif %}>续借</option>
+                <option value="lost">登记丢失</option><option value="damaged">登记损坏</option>
+              </select>
+              <button class="button secondary small">办理</button>
+            </form>
+          {% else %}<span class="muted">已办结</span>{% endif %}</td>
+          {% endif %}
+        </tr>
+      {% endfor %}</tbody>
+    </table></div>
+  {% else %}
+    <div class="empty-state"><h2>没有符合条件的借阅记录</h2><p>{{ '选择其他状态，或登记一笔新借阅。' if management else '办理借阅后，可以在这里看到借出和应还日期。' }}</p></div>
+  {% endif %}
+{% endblock %}

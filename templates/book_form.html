@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_parts.html" import csrf,categories_select with context %}
+{% block title %}{{ '编辑图书' if book else '新增图书' }}{% endblock %}
+{% block content %}
+  <a class="back-link" href="{{ url_for('manage_books') }}">返回图书管理</a>
+  <header class="page-heading"><div><h1>{{ '编辑图书' if book else '新增图书' }}</h1>{% if book %}<p>当前可借 {{ book.available_copies }} 册，馆藏 {{ book.total_copies }} 册。</p>{% endif %}</div></header>
+  <form class="panel inset form-stack" method="post">
+    {{ csrf() }}
+    <div class="form-grid">
+      <label>图书编号<input name="code" required maxlength="24" value="{{ values.get('code','') }}"></label>
+      <label>书名<input name="title" required maxlength="160" value="{{ values.get('title','') }}"></label>
+      <label>类别{{ categories_select(categories,values.get('category_id'),false) }}</label>
+      <label>馆藏册数<input type="number" name="total_copies" min="0" max="9999" required value="{{ values.get('total_copies','') }}"></label>
+    </div>
+    <fieldset class="authors-select"><legend>作者</legend>
+      <div class="check-grid">{% for author in authors %}<label class="check-label"><input type="checkbox" name="author_ids" value="{{ author.id }}"{% if author.id in selected %} checked{% endif %}> {{ author.name }}</label>{% endfor %}</div>
+      <p class="hint">可选择多位作者。<a href="{{ url_for('references') }}#authors">维护作者名单</a></p>
+    </fieldset>
+    <label>主题<input name="topics" maxlength="180" value="{{ values.get('topics','') }}" placeholder="例如：人工智能、未来社会"></label>
+    <label>简介<textarea name="summary" rows="4" maxlength="1600" required>{{ values.get('summary','') }}</textarea></label>
+    <label class="check-label"><input type="checkbox" name="is_public" value="1"{% if values.get('is_public')|int==1 %} checked{% endif %}> 公开显示并允许借阅</label>
+    <div class="row-actions"><button class="button" data-busy-text="正在保存…">保存图书</button><a class="button secondary" href="{{ url_for('manage_books') }}">取消</a></div>
+  </form>
+{% endblock %}

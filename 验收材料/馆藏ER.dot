@@ -1,0 +1,51 @@
+digraph library {
+  graph [rankdir=LR, bgcolor="white", dpi=178, pad=0.24, margin=0, nodesep=0.54, ranksep=0.62];
+  node [shape=plain, fontname="Microsoft YaHei", fontsize=11];
+  edge [fontname="Microsoft YaHei", fontsize=10, color="#527067", fontcolor="#314c41", arrowsize=.75, arrowhead=crow];
+  categories [label=<
+    <TABLE CELLBORDER="0" BORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#bec9bd" BGCOLOR="#fffefa">
+      <TR><TD BGCOLOR="#e2ecdf"><B>类别 categories</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">UQ name</TD></TR>
+    </TABLE>>];
+  books [label=<
+    <TABLE CELLBORDER="0" BORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#bec9bd" BGCOLOR="#fffefa">
+      <TR><TD BGCOLOR="#e2ecdf"><B>图书 books</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id　UQ code</TD></TR><TR><TD ALIGN="LEFT">FK category_id</TD></TR>
+      <TR><TD ALIGN="LEFT">title / summary / topics</TD></TR>
+      <TR><TD ALIGN="LEFT">total_copies / available_copies</TD></TR>
+      <TR><TD ALIGN="LEFT">embedding VECTOR(512)</TD></TR>
+    </TABLE>>];
+  authors [label=<
+    <TABLE CELLBORDER="0" BORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#bec9bd" BGCOLOR="#fffefa">
+      <TR><TD BGCOLOR="#e2ecdf"><B>作者 authors</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id</TD></TR><TR><TD ALIGN="LEFT">UQ name</TD></TR>
+    </TABLE>>];
+  book_authors [label=<
+    <TABLE CELLBORDER="0" BORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#bec9bd" BGCOLOR="#fffefa">
+      <TR><TD BGCOLOR="#e2ecdf"><B>图书作者 book_authors</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK / FK book_id</TD></TR><TR><TD ALIGN="LEFT">PK / FK author_id</TD></TR>
+      <TR><TD ALIGN="LEFT">author_order</TD></TR>
+    </TABLE>>];
+  users [label=<
+    <TABLE CELLBORDER="0" BORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#bec9bd" BGCOLOR="#fffefa">
+      <TR><TD BGCOLOR="#e2ecdf"><B>用户 users</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id　UQ username</TD></TR>
+      <TR><TD ALIGN="LEFT">role / enabled / loan_limit</TD></TR>
+    </TABLE>>];
+  loans [label=<
+    <TABLE CELLBORDER="0" BORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#bec9bd" BGCOLOR="#fffefa">
+      <TR><TD BGCOLOR="#e2ecdf"><B>借阅 loans</B></TD></TR>
+      <TR><TD ALIGN="LEFT">PK id　FK book_id</TD></TR>
+      <TR><TD ALIGN="LEFT">FK reader_id / opened_by / closed_by</TD></TR>
+      <TR><TD ALIGN="LEFT">borrowed_at / due_at / closed_at</TD></TR>
+      <TR><TD ALIGN="LEFT">status / renewal_count</TD></TR>
+    </TABLE>>];
+  {rank=same; categories; users;}
+  {rank=same; books; authors;}
+  {rank=same; book_authors; loans;}
+  categories -> books [label=" 1 对多 "];
+  books -> book_authors [label=" 1 对多 "];
+  authors -> book_authors [label=" 1 对多 "];
+  books -> loans [label=" 1 对多 "];
+  users -> loans [label=" 借阅人和经办人 "];
+}

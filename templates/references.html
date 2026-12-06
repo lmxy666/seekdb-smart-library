@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_parts.html" import csrf with context %}
+{% block title %}作者与类别{% endblock %}
+{% block content %}
+  <header class="page-heading"><div><h1>作者与类别</h1><p>供图书录入和馆藏筛选使用。</p></div></header>
+  <div class="dashboard-grid">
+    {% for kind,label,items,length in [('categories','类别',categories,60),('authors','作者',authors,80)] %}
+    <section id="{{ kind }}" class="panel inset">
+      <h2>{{ label }}</h2>
+      <form class="toolbar" action="{{ url_for('change_reference',kind=kind) }}" method="post">
+        {{ csrf() }}
+        <label>新增{{ label }}<input required name="name" maxlength="{{ length }}"></label>
+        <button name="action" value="create" class="button">添加</button>
+      </form>
+      <ul class="reference-list" aria-label="{{ label }}名单">
+        {% for item in items %}
+        <li>
+          <form method="post" action="{{ url_for('change_reference',kind=kind) }}" class="row-actions">
+            {{ csrf() }}<input type="hidden" name="record_id" value="{{ item.id }}">
+            <label class="sr-only" for="{{ kind }}-{{ item.id }}">{{ item.name }}</label>
+            <input id="{{ kind }}-{{ item.id }}" name="name" value="{{ item.name }}" maxlength="{{ length }}" required>
+            <button class="button secondary small" name="action" value="update">保存</button>
+            <button class="text-button danger" name="action" value="delete" formnovalidate data-confirm="确定移除这条资料？已有图书引用时无法删除。">删除</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+{% endblock %}

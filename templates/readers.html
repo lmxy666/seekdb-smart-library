@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}读者管理{% endblock %}
+{% block content %}
+  <header class="page-heading"><div><h1>读者管理</h1><p>维护读者账号、借阅资格和在借上限。</p></div><a class="button" href="{{ url_for('reader_form') }}">新增读者</a></header>
+  {% if readers %}
+  <div class="panel table-scroll"><table>
+    <thead><tr><th>姓名</th><th>账号</th><th>资格</th><th>在借 / 上限</th><th>操作</th></tr></thead>
+    <tbody>{% for reader in readers %}
+      <tr><td><strong>{{ reader.display_name }}</strong></td><td>{{ reader.username }}</td>
+        <td><span class="pill {{ 'positive' if reader.enabled else 'neutral' }}">{{ '有效' if reader.enabled else '已停用' }}</span></td>
+        <td>{{ reader.active_loans }} / {{ reader.loan_limit }}</td><td><a href="{{ url_for('reader_form',user_id=reader.id) }}">编辑</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-state"><h2>还没有读者</h2><p>添加一位读者后即可办理借阅。</p></div>{% endif %}
+{% endblock %}

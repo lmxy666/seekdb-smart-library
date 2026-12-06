@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% macro error_page() %}
+  <div class="empty-state error-state">
+    <h1>{{ '请求无法完成' if code == 400 or code == 413 else ('权限不足' if code == 403 else '页面未找到') }}</h1>
+    <p>{{ message }}</p>
+    <a class="button secondary" href="{{ url_for('catalog' if g.user else 'login') }}">{{ '返回馆藏' if g.user else '返回登录' }}</a>
+  </div>
+{% endmacro %}
+{% block content %}{{ error_page() }}{% endblock %}
+{% block guest %}{{ error_page() }}{% endblock %}
